@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VEX IQ Pre-Comp Scorer — CODELAB</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --red: #E63946;
+            --red-dark: #C62828;
+            --red-light: #FFCDD2;
+            --red-bg: #FFF5F5;
+            --white: #FFFFFF;
+            --gray-50: #FAFAFA;
+            --gray-100: #F5F5F5;
+            --gray-200: #EEEEEE;
+            --gray-300: #E0E0E0;
+            --gray-500: #9E9E9E;
+            --gray-700: #616161;
+            --gray-900: #212121;
+            --green: #2E7D32;
+            --green-bg: #E8F5E9;
+            --green-border: #A5D6A7;
+            --purple: #7B1FA2;
+            --purple-bg: #F3E5F6;
+            --purple-border: #CE93D8;
+            --purple-corner: #6A1B9A;
+            --purple-corner-bg: #EDE7F6;
+            --purple-corner-border: #B39DDB;
+            --amber: #E65100;
+            --amber-bg: #FFF3E0;
+            --amber-border: #FFCC80;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-100);
+            color: var(--gray-900);
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: var(--white);
+            padding: 16px 16px 14px;
+            text-align: center;
+            border-bottom: 3px solid var(--red);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header-logo svg {
+            width: 36px;
+            height: 36px;
+        }
+
+        .header-text h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        .header-text .subtitle {
+            font-size: 0.68rem;
+            color: var(--gray-500);
+            margin-top: 1px;
+            font-weight: 500;
+        }
+
+        .total-bar {
+            background: var(--red);
+            border-radius: 14px;
+            margin: 12px 16px;
+            padding: 18px 16px;
+            text-align: center;
+            position: sticky;
+            top: 73px;
+            z-index: 9;
+            box-shadow: 0 4px 16px rgba(230,57,70,0.3);
+        }
+
+        .total-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.85);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .total-score {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        .total-score .unit {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+        }
+
+        .cards {
+            padding: 8px 16px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card {
+            border-radius: 14px;
+            padding: 16px;
+            background: var(--white);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .card-green { border-left: 4px solid var(--green); }
+        .card-purple { border-left: 4px solid var(--purple); }
+        .card-purple-corner { border-left: 4px solid var(--purple-corner); }
+        .card-pin { border-left: 4px solid var(--amber); }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .card-green .card-icon { background: var(--green-bg); }
+        .card-purple .card-icon { background: var(--purple-bg); }
+        .card-purple-corner .card-icon { background: var(--purple-corner-bg); }
+        .card-pin .card-icon { background: var(--amber-bg); }
+
+        .card-green .dot { background: var(--green); }
+        .card-purple .dot { background: var(--purple); }
+        .card-purple-corner .dot { background: var(--purple-corner); border: 2px solid var(--purple-corner-border); }
+        .card-pin .dot { background: var(--amber); border-radius: 50%; }
+
+        .card-info {
+            flex: 1;
+            margin-left: 12px;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .card-desc {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        .card-points {
+            text-align: right;
+        }
+
+        .card-points-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--red);
+        }
+
+        .card-points-label {
+            font-size: 0.65rem;
+            color: var(--gray-500);
+        }
+
+        .card-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .btn {
+            width: 52px;
+            height: 48px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            user-select: none;
+        }
+
+        .btn:active { transform: scale(0.92); }
+
+        .btn-minus {
+            background: var(--red-light);
+            color: var(--red-dark);
+        }
+        .btn-minus:active { background: #EF9A9A; }
+
+        .btn-plus {
+            background: #C8E6C9;
+            color: var(--green);
+        }
+        .btn-plus:active { background: #A5D6A7; }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .count-display {
+            flex: 1;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            min-width: 60px;
+        }
+
+        .count-max {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            font-weight: 400;
+        }
+
+        .bonus-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #FFF8E1;
+            border: 1px solid #FFE082;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            color: #F57F17;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .bonus-badge.active {
+            background: #FFF3C4;
+            border-color: #FFD54F;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .breakdown {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+
+        .breakdown-title {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 0;
+            font-size: 0.82rem;
+        }
+
+        .breakdown-row:not(:last-child) {
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .breakdown-row .label {
+            color: var(--gray-700);
+        }
+
+        .breakdown-row .value {
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .breakdown-row .bonus-text {
+            color: #F57F17;
+            font-size: 0.7rem;
+            margin-left: 4px;
+            font-weight: 600;
+        }
+
+        .reset-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 16px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            background: linear-gradient(transparent, var(--gray-100) 30%);
+            z-index: 10;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--red);
+            border-radius: 12px;
+            background: var(--white);
+            color: var(--red);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .reset-btn:active {
+            background: var(--red);
+            color: var(--white);
+            transform: scale(0.98);
+        }
+
+        .green-rate { transition: color 0.3s; }
+        .green-rate.boosted { color: #F57F17; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-logo">
+        <div class="header-text">
+            <h1>VEX IQ Pre-Comp Scorer</h1>
+            <div class="subtitle">Codelab Scrimmage pre-comp</div>
+        </div>
+    </div>
+</div>
+
+<div class="total-bar">
+    <div class="total-label">Total Score</div>
+    <div class="total-score"><span id="totalScore">0</span> <span class="unit">pts</span></div>
+</div>
+
+<div class="cards">
+
+    <!-- Green Brick -->
+    <div class="card card-green">
+        <div class="card-top">
+            <div class="card-icon"><span class="dot"></span></div>
+            <div class="card-info">
+                <div class="card-title">Green Brick</div>
+                <div class="card-desc">In Goal &mdash; <span class="green-rate" id="greenRate">4 pts</span> each (max 15)</div>
+            </div>
+            <div class="card-points">
+                <div class="card-points-value" id="greenScore">0</div>
+                <div class="card-points-label">pts</div>
+            </div>
+        </div>
+        <div class="card-controls">
+            <button class="btn btn-minus" onclick="adjust('green', -1)" id="greenMinus">&minus;</button>
+            <div class="count-display">
+                <span id="greenCount">0</span>
+                <div class="count-max">/ 15</div>
+            </div>
+            <button class="btn btn-plus" onclick="adjust('green', 1)" id="greenPlus">+</button>
+        </div>
+        <div class="bonus-badge" id="greenBonus">
+            Bonus: +2 pts/piece from Corner Purple
+        </div>
+    </div>
+
+    <!-- Purple Brick in Goal -->
+    <div class="card card-purple">
+        <div class="card-top">
+            <div class="card-icon"><span class="dot"></span></div>
+            <div class="card-info">
+                <div class="card-title">Purple Brick</div>
+                <div class="card-desc">In Goal &mdash; 15 pts each (max <span id="purpleMaxLabel">8</span>)</div>
+            </div>
+            <div class="card-points">
+                <div class="card-points-value" id="purpleScore">0</div>
+                <div class="card-points-label">pts</div>
+            </div>
+        </div>
+        <div class="card-controls">
+            <button class="btn btn-minus" onclick="adjust('purple', -1)" id="purpleMinus">&minus;</button>
+            <div class="count-display">
+                <span id="purpleCount">0</span>
+                <div class="count-max">/ <span id="purpleMaxDisplay">8</span></div>
+            </div>
+            <button class="btn btn-plus" onclick="adjust('purple', 1)" id="purplePlus">+</button>
+        </div>
+    </div>
+
+    <!-- Purple Brick in Corner Goal -->
+    <div class="card card-purple-corner">
+        <div class="card-top">
+            <div class="card-icon"><span class="dot"></span></div>
+            <div class="card-info">
+                <div class="card-title">Purple Brick (Corner)</div>
+                <div class="card-desc">In Corner Goal &mdash; 20 pts each (max 2)</div>
+            </div>
+            <div class="card-points">
+                <div class="card-points-value" id="cornerScore">0</div>
+                <div class="card-points-label">pts</div>
+            </div>
+        </div>
+        <div class="card-controls">
+            <button class="btn btn-minus" onclick="adjust('corner', -1)" id="cornerMinus">&minus;</button>
+            <div class="count-display">
+                <span id="cornerCount">0</span>
+                <div class="count-max">/ 2</div>
+            </div>
+            <button class="btn btn-plus" onclick="adjust('corner', 1)" id="cornerPlus">+</button>
+        </div>
+    </div>
+
+    <!-- Starting Pin -->
+    <div class="card card-pin">
+        <div class="card-top">
+            <div class="card-icon"><span class="dot"></span></div>
+            <div class="card-info">
+                <div class="card-title">Starting Pin</div>
+                <div class="card-desc">Removed &mdash; 20 pts each (max 2)</div>
+            </div>
+            <div class="card-points">
+                <div class="card-points-value" id="pinScore">0</div>
+                <div class="card-points-label">pts</div>
+            </div>
+        </div>
+        <div class="card-controls">
+            <button class="btn btn-minus" onclick="adjust('pin', -1)" id="pinMinus">&minus;</button>
+            <div class="count-display">
+                <span id="pinCount">0</span>
+                <div class="count-max">/ 2</div>
+            </div>
+            <button class="btn btn-plus" onclick="adjust('pin', 1)" id="pinPlus">+</button>
+        </div>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="breakdown">
+        <div class="breakdown-title">Score Breakdown</div>
+        <div class="breakdown-row">
+            <span class="label">Green Brick</span>
+            <span><span class="value" id="bdGreen">0</span><span class="bonus-text" id="bdGreenBonus"></span></span>
+        </div>
+        <div class="breakdown-row">
+            <span class="label">Purple (Goal)</span>
+            <span class="value" id="bdPurple">0</span>
+        </div>
+        <div class="breakdown-row">
+            <span class="label">Purple (Corner)</span>
+            <span class="value" id="bdCorner">0</span>
+        </div>
+        <div class="breakdown-row">
+            <span class="label">Starting Pin</span>
+            <span class="value" id="bdPin">0</span>
+        </div>
+    </div>
+</div>
+
+<div class="reset-bar">
+    <button class="reset-btn" onclick="resetAll()">Reset All</button>
+</div>
+
+<script>
+    const state = { green: 0, purple: 0, corner: 0, pin: 0 };
+    const MAX = { green: 15, purple: 8, corner: 2, pin: 2 };
+
+    function getEffectivePurpleMax() {
+        return MAX.purple - state.corner;
+    }
+
+    function adjust(type, delta) {
+        let max = type === 'purple' ? getEffectivePurpleMax() : MAX[type];
+        let newVal = state[type] + delta;
+        if (newVal < 0 || newVal > max) return;
+        state[type] = newVal;
+
+        if (type === 'corner' && state.purple > getEffectivePurpleMax()) {
+            state.purple = getEffectivePurpleMax();
+        }
+
+        update();
+    }
+
+    function update() {
+        const cornerBonus = state.corner > 0 ? 2 : 0;
+        const greenPerPiece = 4 + cornerBonus;
+        const greenPts = state.green * greenPerPiece;
+        const purplePts = state.purple * 15;
+        const cornerPts = state.corner * 20;
+        const pinPts = state.pin * 20;
+        const total = greenPts + purplePts + cornerPts + pinPts;
+
+        document.getElementById('greenCount').textContent = state.green;
+        document.getElementById('purpleCount').textContent = state.purple;
+        document.getElementById('cornerCount').textContent = state.corner;
+        document.getElementById('pinCount').textContent = state.pin;
+
+        document.getElementById('greenScore').textContent = greenPts;
+        document.getElementById('purpleScore').textContent = purplePts;
+        document.getElementById('cornerScore').textContent = cornerPts;
+        document.getElementById('pinScore').textContent = pinPts;
+        document.getElementById('totalScore').textContent = total;
+
+        const effMax = getEffectivePurpleMax();
+        document.getElementById('purpleMaxDisplay').textContent = effMax;
+        document.getElementById('purpleMaxLabel').textContent = effMax;
+
+        document.getElementById('greenMinus').disabled = state.green <= 0;
+        document.getElementById('greenPlus').disabled = state.green >= MAX.green;
+        document.getElementById('purpleMinus').disabled = state.purple <= 0;
+        document.getElementById('purplePlus').disabled = state.purple >= effMax;
+        document.getElementById('cornerMinus').disabled = state.corner <= 0;
+        document.getElementById('cornerPlus').disabled = state.corner >= MAX.corner;
+        document.getElementById('pinMinus').disabled = state.pin <= 0;
+        document.getElementById('pinPlus').disabled = state.pin >= MAX.pin;
+
+        const greenRate = document.getElementById('greenRate');
+        greenRate.textContent = greenPerPiece + ' pts';
+        if (cornerBonus > 0) {
+            greenRate.classList.add('boosted');
+        } else {
+            greenRate.classList.remove('boosted');
+        }
+
+        const bonusBadge = document.getElementById('greenBonus');
+        if (state.corner > 0) {
+            bonusBadge.classList.add('active');
+            bonusBadge.style.display = 'inline-flex';
+        } else {
+            bonusBadge.classList.remove('active');
+            bonusBadge.style.display = 'none';
+        }
+
+        document.getElementById('bdGreen').textContent = greenPts;
+        document.getElementById('bdGreenBonus').textContent =
+            cornerBonus > 0 ? ' (+' + (state.green * cornerBonus) + ' bonus)' : '';
+        document.getElementById('bdPurple').textContent = purplePts;
+        document.getElementById('bdCorner').textContent = cornerPts;
+        document.getElementById('bdPin').textContent = pinPts;
+    }
+
+    function resetAll() {
+        state.green = 0;
+        state.purple = 0;
+        state.corner = 0;
+        state.pin = 0;
+        update();
+    }
+
+    update();
+</script>
+
+</body>
+</html>
